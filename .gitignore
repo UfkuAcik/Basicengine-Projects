@@ -1,0 +1,7 @@
+.pio/
+.venv/
+__pycache__/
+*.py[cod]
+*.npy
+src/wifi_config.h
+pc_streamer/.gui_state.json
