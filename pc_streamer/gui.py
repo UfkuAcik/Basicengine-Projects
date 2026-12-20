@@ -19,10 +19,23 @@ from tkinter import filedialog
 import customtkinter as ctk
 
 
+STREAM_FPS = 15
 PRESETS = {
-    "Sharp Desktop": (10, 0.0, True),
-    "Balanced Video": (10, 0.35, False),
-    "Smooth Cinema": (15, 0.5, False),
+    "Text & UI": (
+        0.0,
+        True,
+        "No dithering or color boost. Best for text and desktop interfaces.",
+    ),
+    "Balanced": (
+        0.35,
+        False,
+        "Light dithering with a small contrast and color boost.",
+    ),
+    "Color Gradients": (
+        0.5,
+        False,
+        "More dithering to smooth color gradients in photos and video.",
+    ),
 }
 FPS_PATTERN = re.compile(r"FPS=([0-9.]+).*total_KB/s=([0-9.]+)")
 APP_DIR = Path(__file__).resolve().parent
@@ -53,9 +66,9 @@ class StreamerApp(ctk.CTk):
         self.ip = tk.StringVar(value=self._load_saved_ip())
         self.source_mode = tk.StringVar(value="Video File")
         self.source_path = tk.StringVar()
-        self.preset = tk.StringVar(value="Balanced Video")
-        self.fps = tk.DoubleVar(value=10)
+        self.preset = tk.StringVar(value="Balanced")
         self.dither = tk.DoubleVar(value=0.35)
+        self.no_eq = False
         self.loop = tk.BooleanVar(value=False)
         self.audio = tk.BooleanVar(value=True)
         self.audio_filter = tk.BooleanVar(value=True)
@@ -133,7 +146,7 @@ class StreamerApp(ctk.CTk):
         self.status_badge.grid(row=0, column=1, sticky="e")
         ctk.CTkLabel(
             header,
-            text="Stream 256 x 192 video and 5-bit audio to your ESP-12F",
+            text="Stream 256 x 192 video at 15 FPS with 5-bit audio output",
             font=ctk.CTkFont(size=13),
             text_color="#8c96a6",
         ).grid(row=1, column=0, sticky="w", pady=(5, 0))
@@ -412,7 +425,7 @@ class StreamerApp(ctk.CTk):
         body.grid_columnconfigure(0, weight=1)
         ctk.CTkLabel(
             body,
-            text="QUALITY PRESET",
+            text="IMAGE PRESET",
             font=ctk.CTkFont(size=10, weight="bold"),
             text_color="#8c96a6",
         ).grid(row=0, column=0, sticky="w", pady=(0, 6))
@@ -427,29 +440,38 @@ class StreamerApp(ctk.CTk):
             button_hover_color="#414d5e",
         )
         self.preset_menu.grid(row=1, column=0, sticky="ew")
-        self.fps_text = ctk.CTkLabel(
-            body, text="FPS  10", text_color="#bac3d0", anchor="w",
-            font=ctk.CTkFont(size=12),
-        )
-        self.fps_text.grid(row=2, column=0, sticky="ew", pady=(12, 0))
-        self.fps_slider = ctk.CTkSlider(
-            body, from_=8, to=20, number_of_steps=12, variable=self.fps,
-            command=self._fps_changed, height=17,
-        )
-        self.fps_slider.grid(row=3, column=0, sticky="ew", pady=(4, 0))
+        self.preset_hint = tk.StringVar(value=PRESETS["Balanced"][2])
+        ctk.CTkLabel(
+            body,
+            textvariable=self.preset_hint,
+            text_color="#8c96a6",
+            anchor="w",
+            justify="left",
+            wraplength=250,
+            font=ctk.CTkFont(size=10),
+        ).grid(row=2, column=0, sticky="ew", pady=(6, 0))
         self.dither_text = ctk.CTkLabel(
-            body, text="Dither  0.35", text_color="#bac3d0", anchor="w",
+            body, text="Color dithering  35%", text_color="#bac3d0", anchor="w",
             font=ctk.CTkFont(size=12),
         )
-        self.dither_text.grid(row=4, column=0, sticky="ew", pady=(10, 0))
+        self.dither_text.grid(row=3, column=0, sticky="ew", pady=(12, 0))
         self.dither_slider = ctk.CTkSlider(
             body, from_=0, to=1, number_of_steps=20, variable=self.dither,
             command=self._dither_changed, height=17,
         )
-        self.dither_slider.grid(row=5, column=0, sticky="ew", pady=(4, 5))
-        self._switch(body, "Loop video", self.loop, 6)
-        self._switch(body, "Audio", self.audio, 7)
-        self._switch(body, "5-bit Audio Filter", self.audio_filter, 8)
+        self.dither_slider.grid(row=4, column=0, sticky="ew", pady=(4, 5))
+        self._switch(body, "Loop video", self.loop, 5)
+        self._switch(body, "Audio", self.audio, 6)
+        self._switch(body, "Audio cleanup", self.audio_filter, 7)
+        ctk.CTkLabel(
+            body,
+            text="Cuts rumble and hiss, then evens out volume before 5-bit output.",
+            text_color="#8c96a6",
+            anchor="w",
+            justify="left",
+            wraplength=250,
+            font=ctk.CTkFont(size=10),
+        ).grid(row=8, column=0, sticky="ew", pady=(3, 0))
 
     def _switch(
         self, parent: ctk.CTkFrame, label: str, variable: tk.BooleanVar, row: int
@@ -479,17 +501,22 @@ class StreamerApp(ctk.CTk):
         ).pack(anchor="w", padx=12, pady=(0, 7))
 
     def _apply_preset(self, name: str) -> None:
-        fps, dither, _ = PRESETS[name]
-        self.fps.set(fps)
+        dither, self.no_eq, hint = PRESETS[name]
         self.dither.set(dither)
-        self._fps_changed(fps)
         self._dither_changed(dither)
-
-    def _fps_changed(self, value: float) -> None:
-        self.fps_text.configure(text="FPS  {:02d}".format(round(float(value))))
+        self.preset_hint.set(hint)
 
     def _dither_changed(self, value: float) -> None:
-        self.dither_text.configure(text="Dither  {:.2f}".format(float(value)))
+        self.dither_text.configure(
+            text="Color dithering  {:02.0f}%".format(float(value) * 100)
+        )
+        preset_dither = PRESETS[self.preset.get()][0]
+        if abs(float(value) - preset_dither) > 0.001:
+            self.preset_hint.set(
+                "Dithering is adjusted manually; color and contrast follow the selected preset."
+            )
+        else:
+            self.preset_hint.set(PRESETS[self.preset.get()][2])
 
     def _set_source_controls(self) -> None:
         is_file = self.source_mode.get() == "Video File"
@@ -582,7 +609,7 @@ class StreamerApp(ctk.CTk):
             str(APP_DIR / "streamer.py"),
             "--ip", address,
             "--source", source,
-            "--fps", str(round(self.fps.get())),
+            "--fps", str(STREAM_FPS),
             "--dither-strength", "{:.2f}".format(self.dither.get()),
         ]
         if source != "screen":
@@ -593,7 +620,7 @@ class StreamerApp(ctk.CTk):
             command.append("--no-audio")
         elif not self.audio_filter.get():
             command.append("--raw-audio")
-        if PRESETS[self.preset.get()][2]:
+        if self.no_eq:
             command.append("--no-eq")
         return command
 

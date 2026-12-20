@@ -237,10 +237,23 @@ def video_command(args: argparse.Namespace) -> list[str]:
     return command
 
 
-def audio_command(args: argparse.Namespace) -> list[str]:
+def audio_command(
+    args: argparse.Namespace,
+    capture_format: Optional[tuple[int, int]] = None,
+) -> list[str]:
     command = [args.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin"]
     if args.source == "screen":
-        command.extend(["-f", "wasapi", "-loopback", "1", "-i", args.audio_device])
+        if capture_format is None:
+            raise ValueError("screen audio requires an open WASAPI loopback stream")
+        sample_rate, channels = capture_format
+        command.extend(
+            [
+                "-f", "s16le",
+                "-ar", str(sample_rate),
+                "-ac", str(channels),
+                "-i", "pipe:0",
+            ]
+        )
     else:
         if args.loop:
             command.extend(["-stream_loop", "-1"])
@@ -264,6 +277,90 @@ def audio_command(args: argparse.Namespace) -> list[str]:
         ]
     )
     return command
+
+
+def open_wasapi_loopback(
+    device_name: str,
+) -> tuple[object, object, int, int, int]:
+    """Open the selected Windows playback device for loopback capture."""
+    if sys.platform != "win32":
+        raise RuntimeError("Live desktop audio capture is supported on Windows only.")
+    try:
+        import pyaudiowpatch as pyaudio
+    except ImportError as error:
+        raise RuntimeError(
+            "Live desktop audio requires PyAudioWPatch. Run starter.bat to install it."
+        ) from error
+
+    audio = pyaudio.PyAudio()
+    try:
+        if device_name.casefold() == "default":
+            device = audio.get_default_wasapi_loopback()
+        else:
+            matches = [
+                item
+                for item in audio.get_loopback_device_info_generator()
+                if device_name.casefold() in str(item["name"]).casefold()
+            ]
+            if not matches:
+                raise ValueError(
+                    "No WASAPI loopback device matches {!r}. Run `python -m pyaudiowpatch` "
+                    "to list available devices.".format(device_name)
+                )
+            device = matches[0]
+
+        channels = min(2, int(device["maxInputChannels"]))
+        sample_rate = int(float(device["defaultSampleRate"]))
+        if channels < 1 or sample_rate < 1:
+            raise ValueError("The selected Windows audio device has no usable input format.")
+        frames_per_buffer = max(256, sample_rate // 100)
+        stream = audio.open(
+            format=pyaudio.paInt16,
+            channels=channels,
+            rate=sample_rate,
+            input=True,
+            input_device_index=int(device["index"]),
+            frames_per_buffer=frames_per_buffer,
+        )
+        return audio, stream, sample_rate, channels, frames_per_buffer
+    except Exception as error:
+        audio.terminate()
+        if isinstance(error, RuntimeError):
+            raise
+        raise RuntimeError("Could not open Windows audio loopback: {}".format(error)) from error
+
+
+def audio_capture_feeder(
+    process: subprocess.Popen,
+    capture_stream,
+    frames_per_buffer: int,
+    stop_event: threading.Event,
+    errors: queue.Queue,
+) -> None:
+    """Feed raw WASAPI samples into FFmpeg for the existing audio filters."""
+    try:
+        while not stop_event.is_set():
+            samples = capture_stream.read(
+                frames_per_buffer,
+                exception_on_overflow=False,
+            )
+            if not samples:
+                continue
+            if process.stdin is None:
+                raise RuntimeError("FFmpeg audio input pipe was not opened.")
+            process.stdin.write(samples)
+    except Exception as error:
+        if not stop_event.is_set():
+            errors.put(
+                RuntimeError("Windows desktop audio capture stopped: {}".format(error))
+            )
+            stop_event.set()
+    finally:
+        if process.stdin is not None:
+            try:
+                process.stdin.close()
+            except (OSError, ValueError):
+                pass
 
 
 def ffmpeg_error(process: subprocess.Popen, label: str) -> RuntimeError:
@@ -492,7 +589,9 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         default=0.0,
         help="start playback at this input time in seconds (default: 0)",
     )
-    parser.add_argument("--fps", type=parse_fps, default=10.0, help="8-20 FPS (default: 10)")
+    parser.add_argument(
+        "--fps", type=parse_fps, default=15.0, help="8-20 FPS (default: 15)"
+    )
     parser.add_argument("--video-port", type=parse_port, default=5000, help="ESP TCP port (default: 5000)")
     parser.add_argument(
         "--dither-strength",
@@ -524,7 +623,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--audio-device",
         default="default",
-        help="WASAPI loopback endpoint for --source screen (default: default)",
+        help="WASAPI loopback device name for --source screen (default: Windows default)",
     )
     parser.add_argument("--ffmpeg", default="ffmpeg", help="FFmpeg executable (default: ffmpeg)")
     args = parser.parse_args(argv)
@@ -584,6 +683,8 @@ def run(args: argparse.Namespace) -> None:
     video_process = None
     audio_process = None
     audio_thread = None
+    audio_capture_thread = None
+    audio_capture = None
     stop_event = threading.Event()
     errors = queue.Queue()
     stats = StreamStats()
@@ -610,14 +711,35 @@ def run(args: argparse.Namespace) -> None:
             video_command(args), stdout=subprocess.PIPE, stderr=subprocess.PIPE
         )
         if not args.no_audio:
+            capture_format = None
+            if args.source == "screen":
+                audio_capture = open_wasapi_loopback(args.audio_device)
+                capture_format = (audio_capture[2], audio_capture[3])
             audio_process = subprocess.Popen(
-                audio_command(args), stdout=subprocess.PIPE, stderr=subprocess.PIPE
+                audio_command(args, capture_format),
+                stdin=subprocess.PIPE if audio_capture is not None else None,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
             )
             audio_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             audio_socket.connect((destination_ip, AUDIO_UDP_PORT))
 
         stats.start()
         if audio_process is not None:
+            if audio_capture is not None:
+                audio_capture_thread = threading.Thread(
+                    target=audio_capture_feeder,
+                    args=(
+                        audio_process,
+                        audio_capture[1],
+                        audio_capture[4],
+                        stop_event,
+                        errors,
+                    ),
+                    name="desktop-audio-capture",
+                    daemon=True,
+                )
+                audio_capture_thread.start()
             audio_thread = threading.Thread(
                 target=audio_sender,
                 args=(
@@ -671,6 +793,19 @@ def run(args: argparse.Namespace) -> None:
         stop_event.set()
         if audio_process is not None and audio_process.poll() is None:
             audio_process.terminate()
+        if audio_capture is not None:
+            try:
+                audio_capture[1].stop_stream()
+            except Exception:
+                pass
+            try:
+                audio_capture[1].close()
+            except Exception:
+                pass
+            try:
+                audio_capture[0].terminate()
+            except Exception:
+                pass
         if video_process is not None and video_process.poll() is None:
             video_process.terminate()
         if stream_socket is not None:
@@ -683,6 +818,8 @@ def run(args: argparse.Namespace) -> None:
             audio_socket.close()
         if audio_thread is not None:
             audio_thread.join(timeout=3)
+        if audio_capture_thread is not None:
+            audio_capture_thread.join(timeout=3)
         for process in (audio_process, video_process):
             if process is not None:
                 for pipe in (process.stdout, process.stderr):

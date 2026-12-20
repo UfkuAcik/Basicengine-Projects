@@ -14,11 +14,24 @@ compressed frames over Wi-Fi, with optional low-bandwidth audio.
 
 ## Architecture
 
-The PC streamer converts frames to 256 x 192 palette-indexed video and sends
-changed rows using Delta+RLE encoding over TCP port 5000. Optional mono audio
-is sent as 8 kHz unsigned 8-bit PCM over UDP port 5001 and converted to the
-receiver's 5-bit I2S output. The ESP8266 writes decoded frames to VS23S010
-video memory and services video and audio concurrently.
+The desktop GUI converts frames to 256 x 192 palette-indexed video at 15 FPS
+and sends changed rows using Delta+RLE encoding over TCP port 5000. The
+command-line streamer supports 8–20 FPS. Optional mono audio is sent as 8 kHz
+unsigned 8-bit PCM over UDP port 5001. The receiver maps those samples to its
+5-bit PWM audio output. The audio cleanup option applies an 80 Hz high-pass,
+a 3.4 kHz low-pass, and dynamic volume normalization before that conversion.
+
+For Live Desktop, Windows system audio is captured through WASAPI loopback by
+PyAudioWPatch and passed to FFmpeg for filtering and resampling. Video files
+continue to use FFmpeg for both video and audio processing.
+
+### Image Presets
+
+- **Text & UI** disables dithering and the contrast/saturation boost. Mild
+  sharpening remains enabled.
+- **Balanced** uses 35% dithering with the contrast/saturation boost.
+- **Color Gradients** uses 50% dithering with the same contrast/saturation
+  boost to smooth more color transitions.
 
 ## Screenshots
 
@@ -28,11 +41,9 @@ video memory and services video and audio concurrently.
 
 Video source credit: "4K HDR 60FPS Dolby Vision - The Most Advanced Animals Watching Experience Yet! (2160p_60fps_AV1-128kbit_AAC)"
 
-### GUI Preview
+### Streamer Interface
 
-![GUI preview](docs/screenshots/gui_preview.png)
-
-Add a screenshot of the desktop interface at `docs/screenshots/gui_preview.png`.
+![BASIC Engine Wi-Fi TV Streamer interface](docs/screenshots/gui_preview.png)
 
 ## Setup
 
@@ -52,9 +63,10 @@ Add a screenshot of the desktop interface at `docs/screenshots/gui_preview.png`.
 5. Connect the PC to the same network and install FFmpeg with `ffmpeg` and
    `ffprobe` available on `PATH`.
 6. Double-click `pc_streamer/starter.bat`. It creates a local virtual
-   environment, installs missing Python packages, and opens the GUI.
-7. Enter the receiver IP address, select a video file or Live Desktop, adjust
-   the stream settings, and select **Start Stream**.
+   environment, installs missing Python packages (including PyAudioWPatch for
+   Live Desktop audio), and opens the GUI.
+7. Enter the receiver IP address, select a video file or Live Desktop, choose
+   an image preset, and select **Start Stream**. Video streams at 15 FPS.
 
 For manual command-line use, install the packages from
 `pc_streamer/requirements.txt` and run `python pc_streamer/streamer.py --help`.
