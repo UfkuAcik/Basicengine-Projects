@@ -1,0 +1,352 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 680" width="1360" height="680" font-family="Segoe UI, Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="pcbGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#14532d"/>
+      <stop offset="100%" stop-color="#0e3b20"/>
+    </linearGradient>
+    <linearGradient id="ftdiRed" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7f1d1d"/>
+      <stop offset="100%" stop-color="#581414"/>
+    </linearGradient>
+    <linearGradient id="extBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <filter id="wireGlow" x="-5%" y="-10%" width="110%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect width="1360" height="680" rx="18" fill="url(#bgGrad)"/>
+  <rect x="1" y="1" width="1358" height="678" rx="17" fill="none" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- Subtle divider bands -->
+  <g stroke="#1e293b" stroke-width="1" opacity="0.35">
+    <line x1="0" y1="90" x2="1360" y2="90"/>
+    <line x1="0" y1="538" x2="1360" y2="538"/>
+  </g>
+
+  <!-- Header -->
+  <text x="40" y="44" fill="#f8fafc" font-size="24" font-weight="700" letter-spacing="-0.3">BASIC Engine Rev.2 — FTDI (FT232RL) Flashing Wiring</text>
+  <text x="40" y="69" fill="#94a3b8" font-size="13.5">Contiguous 7-pin programming row (J3 1×6 + J10 1×1) · Separate 5V Micro-USB power &amp; FTDI USB host link</text>
+  <rect x="1138" y="27" width="182" height="32" rx="16" fill="#0f291e" stroke="#16a34a" stroke-width="1.2"/>
+  <circle cx="1158" cy="43" r="4.5" fill="#4ade80"/>
+  <text x="1171" y="48" fill="#86efac" font-size="12" font-weight="600">3.3V LOGIC ONLY</text>
+
+  <!-- ================================================================ -->
+  <!-- FAR LEFT: EXTERNAL 5V POWER SUPPLY                               -->
+  <!-- ================================================================ -->
+  <g filter="url(#cardShadow)">
+    <rect x="26" y="244" width="136" height="148" rx="14" fill="url(#extBlue)" stroke="#38bdf8" stroke-width="1.6" stroke-opacity="0.75"/>
+  </g>
+  <!-- Power Adapter Icon -->
+  <rect x="70" y="268" width="48" height="38" rx="8" fill="#0c4a6e" stroke="#7dd3fc" stroke-width="1.5"/>
+  <path d="M97 276 L87 289 H94 L91 299 L101 285 H94 Z" fill="#fde047"/>
+  <text x="94" y="329" fill="#f0f9ff" font-size="13.5" font-weight="700" text-anchor="middle">5V Power</text>
+  <text x="94" y="347" fill="#f0f9ff" font-size="13.5" font-weight="700" text-anchor="middle">Supply</text>
+  <rect x="44" y="359" width="100" height="22" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.5"/>
+  <text x="94" y="374" fill="#7dd3fc" font-size="10.5" font-weight="600" text-anchor="middle">5V / ≥1A USB</text>
+
+  <!-- Outward USB Cable: 5V Power Supply -> BASIC Engine Micro-USB (J9) -->
+  <g filter="url(#wireGlow)">
+    <!-- Cable body -->
+    <line x1="162" y1="318" x2="218" y2="318" stroke="#94a3b8" stroke-width="12"/>
+    <line x1="162" y1="318" x2="218" y2="318" stroke="#1e293b" stroke-width="8"/>
+    <!-- Direction arrow -->
+    <polygon points="196,312 206,318 196,324" fill="#38bdf8"/>
+    <!-- Strain relief at power supply -->
+    <rect x="160" y="309" width="12" height="18" rx="3" fill="#475569" stroke="#cbd5e1" stroke-width="1"/>
+  </g>
+  <!-- Micro-USB cable label above wire -->
+  <rect x="166" y="274" width="60" height="26" rx="6" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.1"/>
+  <text x="196" y="286" fill="#bae6fd" font-size="9.2" font-weight="700" text-anchor="middle">USB</text>
+  <text x="196" y="296" fill="#e0f2fe" font-size="8.6" font-weight="600" text-anchor="middle">5V IN</text>
+  <line x1="196" y1="300" x2="196" y2="310" stroke="#38bdf8" stroke-width="1.2"/>
+
+  <!-- Protruding Micro-USB (J9) Plug on left edge of PCB -->
+  <g filter="url(#wireGlow)">
+    <rect x="210" y="303" width="20" height="30" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+    <rect x="226" y="306" width="14" height="24" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+  </g>
+
+  <!-- ================================================================ -->
+  <!-- CENTER-LEFT BLOCK: BASIC Engine Rev.2                            -->
+  <!-- ================================================================ -->
+  <g filter="url(#cardShadow)">
+    <rect x="234" y="118" width="356" height="390" rx="14" fill="url(#pcbGreen)" stroke="#22c55e" stroke-width="1.8" stroke-opacity="0.65"/>
+  </g>
+  <!-- PCB mounting holes -->
+  <circle cx="254" cy="138" r="6" fill="#0b1120" stroke="#cbd5e1" stroke-width="2.2"/>
+  <circle cx="570" cy="138" r="6" fill="#0b1120" stroke="#cbd5e1" stroke-width="2.2"/>
+  <circle cx="254" cy="488" r="6" fill="#0b1120" stroke="#cbd5e1" stroke-width="2.2"/>
+  <circle cx="570" cy="488" r="6" fill="#0b1120" stroke="#cbd5e1" stroke-width="2.2"/>
+
+  <text x="276" y="148" fill="#f0fdf4" font-size="17" font-weight="700">BASIC Engine Rev.2</text>
+  <text x="276" y="167" fill="#bbf7d0" font-size="11.5">ESP-12F (U2) · Header J3 + J10 (2.54 mm)</text>
+
+  <!-- Micro-USB J9 silkscreen callout inside left edge of PCB -->
+  <rect x="242" y="294" width="18" height="48" rx="3" fill="#052e16" stroke="#4ade80" stroke-width="1" stroke-opacity="0.7"/>
+  <text x="251" y="322" fill="#86efac" font-size="9.5" font-weight="700" text-anchor="middle" transform="rotate(-90 251 318)">J9 · 5V</text>
+
+  <!-- Header background strip on PCB (J3 + J10) -->
+  <rect x="498" y="196" width="84" height="270" rx="8" fill="#052e16" stroke="#4ade80" stroke-width="1" stroke-opacity="0.45"/>
+  <text x="540" y="189" fill="#86efac" font-size="10.2" font-weight="700" text-anchor="middle">J3 (1–6) + J10</text>
+  <line x1="504" y1="428" x2="576" y2="428" stroke="#4ade80" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.6"/>
+
+  <!-- Column headers inside PCB block -->
+  <text x="268" y="198" fill="#a7f3d0" font-size="9.8" font-weight="700" letter-spacing="0.4">NET / ESP-12F</text>
+  <text x="448" y="198" fill="#a7f3d0" font-size="9.8" font-weight="700" letter-spacing="0.4">SILK</text>
+  <text x="540" y="209" fill="#a7f3d0" font-size="9.2" font-weight="700" text-anchor="middle">PIN</text>
+
+  <!-- J3-1 DTR -->
+  <g>
+    <rect x="266" y="209" width="174" height="26" rx="5" fill="#0f2f1f" stroke="#2e7d52" stroke-width="1"/>
+    <text x="274" y="226" fill="#e9d5ff" font-size="10.8" font-weight="600">/DBG_DTR → GPIO0 (P12)</text>
+    <text x="448" y="226" fill="#ffffff" font-size="12" font-weight="700">DTR</text>
+    <text x="510" y="226" fill="#bbf7d0" font-size="10.5" font-family="Consolas, monospace">J3-1</text>
+    <rect x="548" y="213" width="18" height="18" rx="3" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+    <circle cx="557" cy="222" r="3.5" fill="#052e16"/>
+  </g>
+  <!-- J3-2 RX -->
+  <g>
+    <rect x="266" y="247" width="174" height="26" rx="5" fill="#0f2f1f" stroke="#2e7d52" stroke-width="1"/>
+    <text x="274" y="264" fill="#bbf7d0" font-size="10.8" font-weight="600">/DBG_RX  → TXD0 (P16)</text>
+    <text x="448" y="264" fill="#ffffff" font-size="12" font-weight="700">RX</text>
+    <text x="510" y="264" fill="#bbf7d0" font-size="10.5" font-family="Consolas, monospace">J3-2</text>
+    <circle cx="557" cy="260" r="8.5" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+    <circle cx="557" cy="260" r="3.5" fill="#052e16"/>
+  </g>
+  <!-- J3-3 TX -->
+  <g>
+    <rect x="266" y="285" width="174" height="26" rx="5" fill="#0f2f1f" stroke="#2e7d52" stroke-width="1"/>
+    <text x="274" y="302" fill="#fef08a" font-size="10.8" font-weight="600">/DBG_TX  → RXD0 (P15)</text>
+    <text x="448" y="302" fill="#ffffff" font-size="12" font-weight="700">TX</text>
+    <text x="510" y="302" fill="#bbf7d0" font-size="10.5" font-family="Consolas, monospace">J3-3</text>
+    <circle cx="557" cy="298" r="8.5" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+    <circle cx="557" cy="298" r="3.5" fill="#052e16"/>
+  </g>
+  <!-- J3-4 NC (unconnected - no middle wire or label) -->
+  <g opacity="0.65">
+    <rect x="266" y="323" width="174" height="26" rx="5" fill="#0f2f1f" stroke="#2e7d52" stroke-width="1" stroke-dasharray="3,2"/>
+    <text x="274" y="340" fill="#cbd5e1" font-size="10.5" font-style="italic">Unconnected on PCB</text>
+    <text x="448" y="340" fill="#94a3b8" font-size="11.5" font-weight="600">NC</text>
+    <text x="510" y="340" fill="#94a3b8" font-size="10.5" font-family="Consolas, monospace">J3-4</text>
+    <circle cx="557" cy="336" r="8.5" fill="#64748b" stroke="#334155" stroke-width="1.5"/>
+    <circle cx="557" cy="336" r="3.5" fill="#0f172a"/>
+  </g>
+  <!-- J3-5 NC (unconnected - no middle wire or label) -->
+  <g opacity="0.65">
+    <rect x="266" y="361" width="174" height="26" rx="5" fill="#0f2f1f" stroke="#2e7d52" stroke-width="1" stroke-dasharray="3,2"/>
+    <text x="274" y="378" fill="#cbd5e1" font-size="10.5" font-style="italic">Unconnected on PCB</text>
+    <text x="448" y="378" fill="#94a3b8" font-size="11.5" font-weight="600">NC</text>
+    <text x="510" y="378" fill="#94a3b8" font-size="10.5" font-family="Consolas, monospace">J3-5</text>
+    <circle cx="557" cy="374" r="8.5" fill="#64748b" stroke="#334155" stroke-width="1.5"/>
+    <circle cx="557" cy="374" r="3.5" fill="#0f172a"/>
+  </g>
+  <!-- J3-6 GND -->
+  <g>
+    <rect x="266" y="396" width="174" height="24" rx="5" fill="#0f2f1f" stroke="#2e7d52" stroke-width="1"/>
+    <text x="274" y="412" fill="#e2e8f0" font-size="10.8" font-weight="600">GND (Common ground)</text>
+    <text x="448" y="413" fill="#ffffff" font-size="12" font-weight="700">GND</text>
+    <text x="510" y="413" fill="#bbf7d0" font-size="10.5" font-family="Consolas, monospace">J3-6</text>
+    <circle cx="557" cy="409" r="8.5" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+    <circle cx="557" cy="409" r="3.5" fill="#052e16"/>
+  </g>
+  <!-- J10-1 RTS -->
+  <g>
+    <rect x="266" y="437" width="174" height="26" rx="5" fill="#172554" stroke="#3b82f6" stroke-width="1"/>
+    <text x="274" y="454" fill="#bfdbfe" font-size="10.8" font-weight="600">/DBG_CTS → RST (P1)</text>
+    <text x="448" y="454" fill="#93c5fd" font-size="12" font-weight="700">RTS</text>
+    <text x="506" y="454" fill="#93c5fd" font-size="10.2" font-family="Consolas, monospace">J10-1</text>
+    <rect x="548" y="441" width="18" height="18" rx="3" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+    <circle cx="557" cy="450" r="3.5" fill="#052e16"/>
+  </g>
+  <text x="412" y="489" fill="#86efac" font-size="10.2" font-weight="600" text-anchor="middle">Power supplied externally via Micro-USB (J9)</text>
+
+  <!-- ================================================================ -->
+  <!-- CENTER-RIGHT BLOCK: FT232RL / FTDI Adapter                       -->
+  <!-- ================================================================ -->
+  <g filter="url(#cardShadow)">
+    <rect x="812" y="118" width="320" height="390" rx="14" fill="url(#ftdiRed)" stroke="#ef4444" stroke-width="1.8" stroke-opacity="0.65"/>
+  </g>
+  <text x="836" y="148" fill="#fef2f2" font-size="17" font-weight="700">FT232RL / FTDI</text>
+  <text x="836" y="167" fill="#fecaca" font-size="11.5">USB-to-TTL Serial Adapter (3.3V)</text>
+
+  <!-- Voltage Jumper Box -->
+  <rect x="970" y="196" width="146" height="78" rx="8" fill="#450a0a" stroke="#fbbf24" stroke-width="1.4"/>
+  <text x="1043" y="215" fill="#fde68a" font-size="9.6" font-weight="700" text-anchor="middle">VOLTAGE JUMPER</text>
+  <rect x="984" y="224" width="58" height="24" rx="5" fill="#14532d" stroke="#4ade80" stroke-width="2"/>
+  <circle cx="997" cy="236" r="4" fill="#facc15"/>
+  <circle cx="1029" cy="236" r="4" fill="#facc15"/>
+  <line x1="997" y1="236" x2="1029" y2="236" stroke="#4ade80" stroke-width="2.6"/>
+  <circle cx="1064" cy="236" r="4" fill="#94a3b8"/>
+  <text x="997" y="264" fill="#86efac" font-size="9.5" font-weight="700" text-anchor="middle">3.3V</text>
+  <text x="1029" y="264" fill="#fde68a" font-size="9" text-anchor="middle">COM</text>
+  <text x="1064" y="264" fill="#fca5a5" font-size="9.5" text-anchor="middle">5V</text>
+  <text x="1095" y="240" fill="#86efac" font-size="10.5" font-weight="700" text-anchor="middle">✓</text>
+
+  <!-- Chip graphic inside FTDI -->
+  <rect x="990" y="294" width="106" height="106" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+  <text x="1043" y="344" fill="#e2e8f0" font-size="12.5" font-weight="700" font-family="Consolas, monospace" text-anchor="middle">FT232RL</text>
+  <text x="1043" y="363" fill="#94a3b8" font-size="10" font-family="Consolas, monospace" text-anchor="middle">3.3V UART</text>
+
+  <!-- Main 6-pin header background -->
+  <rect x="828" y="196" width="124" height="232" rx="8" fill="#450a0a" stroke="#fca5a5" stroke-width="1" stroke-opacity="0.45"/>
+  <text x="890" y="189" fill="#fecaca" font-size="10.2" font-weight="700" text-anchor="middle">MAIN 6-PIN</text>
+
+  <!-- DTR -->
+  <g>
+    <rect x="844" y="213" width="18" height="18" rx="3" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+    <circle cx="853" cy="222" r="3.5" fill="#450a0a"/>
+    <text x="872" y="226" fill="#ffffff" font-size="12" font-weight="700">DTR</text>
+    <text x="908" y="225" fill="#e9d5ff" font-size="9.8">(Out)</text>
+  </g>
+  <!-- RX -->
+  <g>
+    <circle cx="853" cy="260" r="8.5" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+    <circle cx="853" cy="260" r="3.5" fill="#450a0a"/>
+    <text x="872" y="264" fill="#ffffff" font-size="12" font-weight="700">RX</text>
+    <text x="908" y="263" fill="#bbf7d0" font-size="9.8">(In)</text>
+  </g>
+  <!-- TX -->
+  <g>
+    <circle cx="853" cy="298" r="8.5" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+    <circle cx="853" cy="298" r="3.5" fill="#450a0a"/>
+    <text x="872" y="302" fill="#ffffff" font-size="12" font-weight="700">TX</text>
+    <text x="908" y="301" fill="#fef08a" font-size="9.8">(Out)</text>
+  </g>
+  <!-- VCC (unconnected) -->
+  <g opacity="0.62">
+    <circle cx="853" cy="336" r="8.5" fill="#64748b" stroke="#334155" stroke-width="1.5"/>
+    <circle cx="853" cy="336" r="3.5" fill="#0f172a"/>
+    <text x="872" y="340" fill="#fca5a5" font-size="11.5" font-weight="600">VCC</text>
+    <text x="906" y="339" fill="#fca5a5" font-size="9.5" font-weight="700">(NC)</text>
+  </g>
+  <!-- CTS (unconnected) -->
+  <g opacity="0.62">
+    <circle cx="853" cy="374" r="8.5" fill="#64748b" stroke="#334155" stroke-width="1.5"/>
+    <circle cx="853" cy="374" r="3.5" fill="#0f172a"/>
+    <text x="872" y="378" fill="#cbd5e1" font-size="11.5" font-weight="600">CTS</text>
+    <text x="906" y="377" fill="#cbd5e1" font-size="9.5" font-weight="700">(NC)</text>
+  </g>
+  <!-- GND -->
+  <g>
+    <circle cx="853" cy="409" r="8.5" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+    <circle cx="853" cy="409" r="3.5" fill="#450a0a"/>
+    <text x="872" y="414" fill="#ffffff" font-size="12" font-weight="700">GND</text>
+    <text x="908" y="413" fill="#e2e8f0" font-size="9.8">(0V)</text>
+  </g>
+
+  <!-- Side pin header on FTDI (RTS) -->
+  <rect x="828" y="434" width="152" height="50" rx="8" fill="#1e293b" stroke="#60a5fa" stroke-width="1.3"/>
+  <rect x="844" y="441" width="18" height="18" rx="3" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+  <circle cx="853" cy="450" r="3.5" fill="#0f172a"/>
+  <text x="872" y="454" fill="#93c5fd" font-size="12" font-weight="700">RTS</text>
+  <text x="904" y="454" fill="#bfdbfe" font-size="10">(Side pin)</text>
+  <text x="840" y="476" fill="#94a3b8" font-size="9.6">Breakout side pin header</text>
+
+  <!-- Protruding Mini-USB / USB Connector on right edge of FTDI -->
+  <g filter="url(#wireGlow)">
+    <rect x="1124" y="304" width="16" height="28" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+    <rect x="1138" y="301" width="20" height="34" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+  </g>
+  <!-- Outward USB Cable: FTDI -> Host PC -->
+  <g filter="url(#wireGlow)">
+    <line x1="1158" y1="318" x2="1198" y2="318" stroke="#94a3b8" stroke-width="12"/>
+    <line x1="1158" y1="318" x2="1198" y2="318" stroke="#1e293b" stroke-width="8"/>
+    <polygon points="1182,312 1192,318 1182,324" fill="#a78bfa"/>
+    <polygon points="1170,312 1160,318 1170,324" fill="#a78bfa"/>
+  </g>
+  <!-- USB cable label above wire -->
+  <rect x="1134" y="274" width="66" height="26" rx="6" fill="#3b0764" stroke="#a855f7" stroke-width="1.1"/>
+  <text x="1167" y="286" fill="#e9d5ff" font-size="9.2" font-weight="700" text-anchor="middle">USB</text>
+  <text x="1167" y="296" fill="#f3e8ff" font-size="8.4" font-weight="600" text-anchor="middle">DATA / PWR</text>
+  <line x1="1167" y1="300" x2="1167" y2="310" stroke="#a855f7" stroke-width="1.2"/>
+
+  <!-- ================================================================ -->
+  <!-- FAR RIGHT: HOST PC                                               -->
+  <!-- ================================================================ -->
+  <g filter="url(#cardShadow)">
+    <rect x="1198" y="244" width="136" height="148" rx="14" fill="url(#extBlue)" stroke="#a855f7" stroke-width="1.6" stroke-opacity="0.75"/>
+  </g>
+  <!-- Monitor / Laptop Icon -->
+  <rect x="1238" y="268" width="56" height="36" rx="5" fill="#1e1b4b" stroke="#c4b5fd" stroke-width="1.5"/>
+  <rect x="1244" y="273" width="44" height="24" rx="2" fill="#312e81"/>
+  <line x1="1256" y1="309" x2="1276" y2="309" stroke="#c4b5fd" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="1262" y="304" width="8" height="5" fill="#c4b5fd"/>
+  <text x="1266" y="331" fill="#f5f3ff" font-size="14" font-weight="700" text-anchor="middle">Host PC</text>
+  <text x="1266" y="348" fill="#ddd6fe" font-size="10.5" text-anchor="middle">Flashing &amp; Serial</text>
+  <rect x="1216" y="359" width="100" height="22" rx="6" fill="#0f172a" stroke="#a855f7" stroke-width="1" stroke-opacity="0.5"/>
+  <text x="1266" y="374" fill="#d8b4fe" font-size="10.2" font-weight="600" text-anchor="middle">PlatformIO CLI</text>
+
+  <!-- ================================================================ -->
+  <!-- 5 ACTIVE JUMPER WIRES (J3-4 & J3-5 cleanly empty in the middle!) -->
+  <!-- ================================================================ -->
+  <g filter="url(#wireGlow)" fill="none" stroke-linecap="round">
+    <!-- DTR: Purple -->
+    <line x1="566" y1="222" x2="844" y2="222" stroke="#a855f7" stroke-width="6"/>
+    <line x1="566" y1="222" x2="844" y2="222" stroke="#e9d5ff" stroke-width="1.5" opacity="0.5"/>
+    <!-- RX: Green (matches photo: J3-2 ESP TXD0 -> FTDI RX) -->
+    <line x1="566" y1="260" x2="844" y2="260" stroke="#22c55e" stroke-width="6"/>
+    <line x1="566" y1="260" x2="844" y2="260" stroke="#dcfce7" stroke-width="1.5" opacity="0.5"/>
+    <!-- TX: Yellow (matches photo: FTDI TX -> J3-3 ESP RXD0) -->
+    <line x1="566" y1="298" x2="844" y2="298" stroke="#eab308" stroke-width="6"/>
+    <line x1="566" y1="298" x2="844" y2="298" stroke="#fef9c3" stroke-width="1.5" opacity="0.55"/>
+    <!-- GND: Black -->
+    <line x1="566" y1="409" x2="844" y2="409" stroke="#94a3b8" stroke-width="8"/>
+    <line x1="566" y1="409" x2="844" y2="409" stroke="#0f172a" stroke-width="5.5"/>
+    <!-- RTS: Blue -->
+    <line x1="566" y1="450" x2="844" y2="450" stroke="#3b82f6" stroke-width="6"/>
+    <line x1="566" y1="450" x2="844" y2="450" stroke="#dbeafe" stroke-width="1.5" opacity="0.5"/>
+  </g>
+
+  <!-- Center Wire Badges (ONLY the 5 connected wires) -->
+  <g font-size="11.2" font-weight="700" text-anchor="middle">
+    <rect x="624" y="209" width="162" height="25" rx="12.5" fill="#1e1b4b" stroke="#a855f7" stroke-width="1.3"/>
+    <text x="705" y="226" fill="#e9d5ff">Purple · Auto-Flash</text>
+
+    <rect x="606" y="247" width="198" height="25" rx="12.5" fill="#052e16" stroke="#22c55e" stroke-width="1.3"/>
+    <text x="705" y="264" fill="#bbf7d0" font-size="10.6">Green · ESP TXD0 → FTDI RX</text>
+
+    <rect x="606" y="285" width="198" height="25" rx="12.5" fill="#422006" stroke="#eab308" stroke-width="1.3"/>
+    <text x="705" y="302" fill="#fef08a" font-size="10.6">Yellow · FTDI TX → ESP RXD0</text>
+
+    <rect x="626" y="396" width="158" height="25" rx="12.5" fill="#0f172a" stroke="#94a3b8" stroke-width="1.3"/>
+    <text x="705" y="413" fill="#f1f5f9">Black · Common GND</text>
+
+    <rect x="621" y="437" width="168" height="25" rx="12.5" fill="#172554" stroke="#3b82f6" stroke-width="1.3"/>
+    <text x="705" y="454" fill="#bfdbfe">Blue · Auto-Reset</text>
+  </g>
+
+  <!-- Bottom 3 Callout Cards -->
+  <g>
+    <rect x="40" y="558" width="404" height="92" rx="12" fill="#1c1917" stroke="#f59e0b" stroke-width="1.4" stroke-opacity="0.8"/>
+    <circle cx="70" cy="588" r="13" fill="#78350f"/>
+    <text x="70" y="593" fill="#fde68a" font-size="14" font-weight="800" text-anchor="middle">!</text>
+    <text x="94" y="592" fill="#fde68a" font-size="13.5" font-weight="700">3.3V Logic Only</text>
+    <text x="58" y="616" fill="#e7e5e4" font-size="11.8">Set the FTDI jumper to 3.3V before connecting.</text>
+    <text x="58" y="634" fill="#d6d3d1" font-size="11.8">5V TTL levels will permanently damage the ESP-12F.</text>
+
+    <rect x="478" y="558" width="404" height="92" rx="12" fill="#172033" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.8"/>
+    <circle cx="508" cy="588" r="13" fill="#0c4a6e"/>
+    <text x="508" y="593" fill="#7dd3fc" font-size="13.5" font-weight="800" text-anchor="middle">⚡</text>
+    <text x="532" y="592" fill="#7dd3fc" font-size="13.5" font-weight="700">External 5V Power via J9</text>
+    <text x="496" y="616" fill="#e2e8f0" font-size="11.8">Power the BASIC Engine via Micro-USB (J9) or 5V on J4.</text>
+    <text x="496" y="634" fill="#cbd5e1" font-size="11.8">Keep FTDI VCC and CTS pins unconnected.</text>
+
+    <rect x="916" y="558" width="404" height="92" rx="12" fill="#0f291e" stroke="#22c55e" stroke-width="1.4" stroke-opacity="0.8"/>
+    <circle cx="946" cy="588" r="13" fill="#14532d"/>
+    <text x="946" y="593" fill="#86efac" font-size="13.5" font-weight="800" text-anchor="middle">⇄</text>
+    <text x="970" y="592" fill="#86efac" font-size="13.5" font-weight="700">Why RX↔RX &amp; TX↔TX?</text>
+    <text x="934" y="616" fill="#e2f8ec" font-size="11.5">Rev.2 PCB crosses UART traces internally for FTDI plugs:</text>
+    <text x="934" y="634" fill="#bbf7d0" font-size="11.5">silk &apos;RX&apos; is ESP TXD0; silk &apos;TX&apos; is ESP RXD0.</text>
+  </g>
+</svg>

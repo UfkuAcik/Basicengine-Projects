@@ -1,0 +1,5 @@
+numpy
+customtkinter
+PyAudioWPatch
+mss
+Pillow

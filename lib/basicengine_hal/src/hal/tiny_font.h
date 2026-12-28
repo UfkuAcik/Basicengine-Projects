@@ -1,0 +1,213 @@
+#ifndef BASICENGINE_TINY_FONT_H
+#define BASICENGINE_TINY_FONT_H
+
+#include <Arduino.h>
+#include <string.h>
+
+#include "hal/vs23s010_hal.h"
+
+extern Vs23s010Hal video;
+
+namespace {
+const uint8_t TinyFont5x7[][5] PROGMEM = {
+    {0x00, 0x00, 0x00, 0x00, 0x00}, // space
+    {0x7e, 0x11, 0x11, 0x11, 0x7e}, // A
+    {0x7f, 0x49, 0x49, 0x49, 0x36}, // B
+    {0x3e, 0x41, 0x41, 0x41, 0x22}, // C
+    {0x7f, 0x41, 0x41, 0x22, 0x1c}, // D
+    {0x7f, 0x49, 0x49, 0x49, 0x41}, // E
+    {0x7f, 0x09, 0x09, 0x09, 0x01}, // F
+    {0x3e, 0x41, 0x49, 0x49, 0x7a}, // G
+    {0x7f, 0x08, 0x08, 0x08, 0x7f}, // H
+    {0x00, 0x41, 0x7f, 0x41, 0x00}, // I
+    {0x20, 0x40, 0x41, 0x3f, 0x01}, // J
+    {0x7f, 0x08, 0x14, 0x22, 0x41}, // K
+    {0x7f, 0x40, 0x40, 0x40, 0x40}, // L
+    {0x7f, 0x02, 0x0c, 0x02, 0x7f}, // M
+    {0x7f, 0x04, 0x08, 0x10, 0x7f}, // N
+    {0x3e, 0x41, 0x41, 0x41, 0x3e}, // O
+    {0x7f, 0x09, 0x09, 0x09, 0x06}, // P
+    {0x3e, 0x41, 0x51, 0x21, 0x5e}, // Q
+    {0x7f, 0x09, 0x19, 0x29, 0x46}, // R
+    {0x46, 0x49, 0x49, 0x49, 0x31}, // S
+    {0x01, 0x01, 0x7f, 0x01, 0x01}, // T
+    {0x3f, 0x40, 0x40, 0x40, 0x3f}, // U
+    {0x1f, 0x20, 0x40, 0x20, 0x1f}, // V
+    {0x3f, 0x40, 0x38, 0x40, 0x3f}, // W
+    {0x63, 0x14, 0x08, 0x14, 0x63}, // X
+    {0x07, 0x08, 0x70, 0x08, 0x07}, // Y
+    {0x61, 0x51, 0x49, 0x45, 0x43}, // Z
+    {0x3e, 0x51, 0x49, 0x45, 0x3e}, // 0
+    {0x00, 0x42, 0x7f, 0x40, 0x00}, // 1
+    {0x42, 0x61, 0x51, 0x49, 0x46}, // 2
+    {0x21, 0x41, 0x45, 0x4b, 0x31}, // 3
+    {0x18, 0x14, 0x12, 0x7f, 0x10}, // 4
+    {0x27, 0x45, 0x45, 0x45, 0x39}, // 5
+    {0x3c, 0x4a, 0x49, 0x49, 0x30}, // 6
+    {0x01, 0x71, 0x09, 0x05, 0x03}, // 7
+    {0x36, 0x49, 0x49, 0x49, 0x36}, // 8
+    {0x06, 0x49, 0x49, 0x29, 0x1e}, // 9
+    {0x00, 0x36, 0x36, 0x00, 0x00}, // :
+    {0x00, 0x60, 0x60, 0x00, 0x00}, // .
+    {0x20, 0x10, 0x08, 0x04, 0x02}, // /
+    {0x08, 0x08, 0x08, 0x08, 0x08}, // -
+    {0x63, 0x13, 0x08, 0x64, 0x63}, // %
+    {0x08, 0x08, 0x3e, 0x08, 0x08}, // +
+    {0x02, 0x01, 0x51, 0x09, 0x06}, // ?
+    {0x00, 0x00, 0x5f, 0x00, 0x00}, // !
+    {0x14, 0x14, 0x14, 0x14, 0x14}, // =
+    {0x00, 0x41, 0x22, 0x1c, 0x00}, // <
+    {0x00, 0x1c, 0x22, 0x41, 0x00}, // >
+    {0x00, 0x50, 0x30, 0x00, 0x00}, // ,
+    {0x40, 0x40, 0x40, 0x40, 0x40}, // _
+    {0x00, 0x03, 0x00, 0x03, 0x00}, // "
+    {0x14, 0x7f, 0x14, 0x7f, 0x14}, // #
+    {0x24, 0x2a, 0x7f, 0x2a, 0x12}, // $
+    {0x36, 0x49, 0x55, 0x22, 0x50}, // &
+    {0x00, 0x05, 0x03, 0x00, 0x00}, // '
+    {0x00, 0x1c, 0x22, 0x41, 0x00}, // (
+    {0x00, 0x41, 0x22, 0x1c, 0x00}, // )
+    {0x14, 0x08, 0x3e, 0x08, 0x14}, // *
+    {0x00, 0x56, 0x36, 0x00, 0x00}, // ;
+    {0x00, 0x7f, 0x41, 0x41, 0x00}, // [
+    {0x02, 0x04, 0x08, 0x10, 0x20}, // backslash
+    {0x00, 0x41, 0x41, 0x7f, 0x00}, // ]
+    {0x04, 0x02, 0x01, 0x02, 0x04}, // ^
+    {0x00, 0x01, 0x02, 0x04, 0x00}, // `
+    {0x00, 0x08, 0x36, 0x41, 0x00}, // {
+    {0x00, 0x00, 0x7f, 0x00, 0x00}, // |
+    {0x00, 0x41, 0x36, 0x08, 0x00}, // }
+    {0x08, 0x04, 0x08, 0x10, 0x08}, // ~
+};
+
+uint8_t tinyFontIndex(char value) {
+  if (value >= 'a' && value <= 'z') {
+    value = static_cast<char>(value - 'a' + 'A');
+  }
+  if (value >= 'A' && value <= 'Z') {
+    return static_cast<uint8_t>(1 + value - 'A');
+  }
+  if (value >= '0' && value <= '9') {
+    return static_cast<uint8_t>(27 + value - '0');
+  }
+  switch (value) {
+  case ' ': return 0;
+  case ':': return 37;
+  case '.': return 38;
+  case '/': return 39;
+  case '-': return 40;
+  case '%': return 41;
+  case '+': return 42;
+  case '?': return 43;
+  case '!': return 44;
+  case '=': return 45;
+  case '<': return 46;
+  case '>': return 47;
+  case ',': return 48;
+  case '_': return 49;
+  case '"': return 50;
+  case '#': return 51;
+  case '$': return 52;
+  case '&': return 53;
+  case '\'': return 54;
+  case '(': return 55;
+  case ')': return 56;
+  case '*': return 57;
+  case ';': return 58;
+  case '[': return 59;
+  case '\\': return 60;
+  case ']': return 61;
+  case '^': return 62;
+  case '`': return 63;
+  case '{': return 64;
+  case '|': return 65;
+  case '}': return 66;
+  case '~': return 67;
+  default: return 43;
+  }
+}
+}
+
+inline void drawText(uint16_t x, uint16_t y, const char* text, uint8_t fg,
+                     uint8_t bg) {
+  if (!text || x >= Vs23s010Hal::Width || y >= Vs23s010Hal::Height) {
+    return;
+  }
+
+  uint16_t maxChars = (Vs23s010Hal::Width - x) / 6;
+  size_t length = strlen(text);
+  if (length > maxChars) {
+    length = maxChars;
+  }
+  if (length == 0) {
+    return;
+  }
+
+  video.fillRect(x, y, static_cast<uint16_t>(length * 6), 8, bg);
+  for (size_t character = 0; character < length; ++character) {
+    const uint8_t glyph =
+        tinyFontIndex(text[character]);
+    uint8_t columns[5];
+    for (uint8_t column = 0; column < 5; ++column) {
+      columns[column] = pgm_read_byte(&TinyFont5x7[glyph][column]);
+    }
+
+    for (uint8_t row = 0; row < 7; ++row) {
+      uint8_t column = 0;
+      while (column < 5) {
+        while (column < 5 && !(columns[column] & (1U << row))) {
+          ++column;
+        }
+        const uint8_t start = column;
+        while (column < 5 && (columns[column] & (1U << row))) {
+          ++column;
+        }
+        if (column > start) {
+          video.fillRect(static_cast<uint16_t>(x + character * 6 + start),
+                         static_cast<uint16_t>(y + row), column - start, 1, fg);
+        }
+      }
+    }
+  }
+}
+
+inline void drawTextToBuffer(uint8_t* buffer, uint16_t width, uint16_t height,
+                             uint16_t x, uint16_t y, const char* text,
+                             uint8_t fg, uint8_t bg) {
+  if (!buffer || !text || x >= width || y + 7 > height) {
+    return;
+  }
+
+  uint16_t maxChars = (width - x) / 6;
+  size_t length = strlen(text);
+  if (length > maxChars) {
+    length = maxChars;
+  }
+  if (length == 0) {
+    return;
+  }
+
+  const uint16_t bgRows = (y + 8 <= height) ? 8 : 7;
+  for (uint16_t row = 0; row < bgRows; ++row) {
+    memset(buffer + static_cast<uint32_t>(y + row) * width + x, bg, length * 6);
+  }
+
+  for (size_t character = 0; character < length; ++character) {
+    const uint8_t glyph = tinyFontIndex(text[character]);
+    uint8_t columns[5];
+    for (uint8_t column = 0; column < 5; ++column) {
+      columns[column] = pgm_read_byte(&TinyFont5x7[glyph][column]);
+    }
+    const uint16_t charX = static_cast<uint16_t>(x + character * 6);
+    for (uint8_t row = 0; row < 7; ++row) {
+      uint8_t* dst = buffer + static_cast<uint32_t>(y + row) * width + charX;
+      for (uint8_t column = 0; column < 5; ++column) {
+        if (columns[column] & (1U << row)) {
+          dst[column] = fg;
+        }
+      }
+    }
+  }
+}
+
+#endif

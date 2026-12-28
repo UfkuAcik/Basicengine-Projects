@@ -1,0 +1,7 @@
+.pio/
+.venv/
+__pycache__/
+*.py[cod]
+*.npy
+wifi_config.h
+.gui_state.json

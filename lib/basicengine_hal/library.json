@@ -1,0 +1,7 @@
+{
+  "name": "basicengine_hal",
+  "version": "1.0.0",
+  "description": "Shared C++ Hardware Abstraction Layer for BASIC Engine Rev.2 (ESP-12F, VS23S010, I2S 5-bit PWM audio, shared SPI bus, PS/2 keyboard, bitmap font).",
+  "frameworks": ["arduino"],
+  "platforms": ["espressif8266"]
+}
